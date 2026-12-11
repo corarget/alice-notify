@@ -2,8 +2,8 @@
 
 Флоу из AlexxIT/YandexStation:
     - login_token: x-token → Session_id cookie (mobileproxy.passport + /auth/session/)
-    - csrf: со страницы https://yandex.ru/quasar (поле "csrfToken2")
-    - проверка cookie: GET https://yandex.ru/quasar?storage=1 → storage.user.uid
+    - csrf: со страницы https://yandex.ru/iot (поле "csrfToken2")
+    - проверка cookie: GET https://yandex.ru/iot?storage=1 → storage.user.uid
 Сессия (cookies + csrf) кэшируется в .session.json и авто-обновляется из долгоживущего x-token.
 """
 
@@ -60,7 +60,7 @@ class YandexAuth:
 
     async def csrf_token(self) -> str:
         if not self.csrf:
-            r = await self.client.get("https://yandex.ru/quasar")
+            r = await self.client.get("https://yandex.ru/iot")
             m = re.search(r'"csrfToken2":"(.+?)"', r.text)
             if not m:
                 raise RuntimeError("Не удалось получить csrfToken2 со страницы quasar")
@@ -77,7 +77,7 @@ class YandexAuth:
     # --- внутреннее ---
     async def _cookies_ok(self) -> bool:
         try:
-            r = await self.client.get("https://yandex.ru/quasar?storage=1")
+            r = await self.client.get("https://yandex.ru/iot?storage=1")
             data = r.json()
             return bool(data.get("storage", {}).get("user", {}).get("uid"))
         except Exception:
