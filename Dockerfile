@@ -11,6 +11,11 @@ COPY pyproject.toml README.md ./
 COPY src ./src
 
 RUN pip install --no-cache-dir ".[mcp,api,geo]"
+
+# Регрессионные тесты авторизации должны проходить до сборки образа.
+COPY tests ./tests
+RUN python -m unittest discover -s tests -v
+
 # Chromium + системные зависимости для гео-поиска с рейтингами (Playwright)
 RUN playwright install --with-deps chromium
 
